@@ -28,6 +28,7 @@ def counted_rows(rows: list[dict]) -> dict[str, dict]:
 def judge_run(run_dir: Path, suite: Suite) -> dict:
     rows = [json.loads(ln) for ln in (run_dir / 'results.jsonl').read_text().splitlines() if ln.strip()]
     per_task = {tid: suite.grade_row(row) for tid, row in counted_rows(rows).items()}
+    per_task = {tid: (min(v, 1.0) if v is not None else None) for tid, v in per_task.items()}
     unmeasured = sorted(tid for tid, v in per_task.items() if v is None)
     out = {'suite': suite.task_type, 'n_tasks': len(per_task), 'unmeasured': unmeasured,
            'abstained_count': len(unmeasured),
